@@ -795,7 +795,21 @@
 .fv-gift .n{font-size:12px;color:rgba(255,255,255,.75)}
 .fv-gift .n .nb{display:inline-block;white-space:nowrap;margin-right:.6em}
 @media(max-width:600px){.fv-gift{margin:14px 0 4px}.fv-gift .t{font-size:14.5px}.fv-gift .t b{font-size:17px}.fv-gift img{width:54px;height:54px}}
-</style></head>
+</style><!-- st-analytics -->
+<!-- アクセス解析：Google アナリティクス（G-V3ES329JR0・しっとる制作LP共通）と Microsoft Clarity（zfwgr1c7u3） -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-V3ES329JR0"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-V3ES329JR0');
+(function(c,l,a,r,i,t,y){
+  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "zfwgr1c7u3");
+</script>
+</head>
 <body>
 <header class="hd" data-header>
   <div class="wrap">
@@ -1252,6 +1266,7 @@
     <div><a class="ft-line" href="https://lin.ee/5goQ38j" target="_blank" rel="noopener">LINE公式アカウントを友だち追加</a></div>
   </div>
   <p class="wrap ft-note" style="font-size:11px;opacity:.6;margin-top:16px;line-height:1.7">当ページでは、ページの改善と広告の効果測定のため、Cookie等を用いてアクセス状況（閲覧した箇所・クリック等）を取得しています。取得したデータは Meta Platforms, Inc. および Microsoft Corporation（Microsoft Clarity）のサービスでも処理されます。お名前などのフォームの入力内容は計測に使用しません。</p>
+<p class="st-analytics-note" style="max-width:640px;margin:16px auto 0;padding:0 4px;font-size:11px;line-height:1.7;opacity:.75;text-align:left">このページでは、見られ方を知り、より分かりやすくするために、Google アナリティクスと Microsoft Clarityを使っています。Cookie を使い、ページの閲覧やクリック・スクロールの様子を集めます。これらのツールで、名前や連絡先など、あなたを特定する情報は集めません。詳しくは <a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener" style="color:inherit">Google</a> と <a href="https://privacy.microsoft.com/ja-jp/privacystatement" target="_blank" rel="noopener" style="color:inherit">Microsoft</a> の説明をご覧ください。</p>
 </footer>
 <div class="sticky" data-sticky>
   <a class="st-line" href="https://lin.ee/5goQ38j" target="_blank" rel="noopener" data-entry="line-sticky">LINEで相談</a>
@@ -1283,5 +1298,50 @@
 })();
 </script>
 <script src="/assets/track.js?v=20261125a" defer></script>
+<script>
+// 計測：どのボタンが、ページのどこで押されたか／どこまで読まれたかを GA（と Clarity）に送る
+(function(){
+  function send(name, params){
+    try { if (window.gtag) gtag('event', name, params); } catch(e) {}
+    try { if (window.clarity) { clarity('event', name); if (params.position) clarity('set', name, params.position); } } catch(e) {}
+  }
+  function where(el){
+    var s = el.closest('section,header,footer,nav,form,[id]');
+    if (!s) return 'other';
+    if (s.tagName === 'FORM') s = s.closest('section,header,footer,[id]') || s;
+    return s.id || (typeof s.className === 'string' && s.className.split(' ')[0]) || s.tagName.toLowerCase();
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a,button,[role="tab"]'); if (!a) return;
+    var href = a.getAttribute('href') || '', name;
+    if (/line\.me|lin\.ee/.test(href) || a.classList.contains('js-line')) name = 'line_click';
+    else if (href.indexOf('tel:') === 0) name = 'tel_click';
+    else if (href.indexOf('mailto:') === 0) name = 'mail_click';
+    else if (/x\.com|twitter\.com/.test(href)) name = 'x_click';
+    else if (/instagram\.com/.test(href)) name = 'instagram_click';
+    else if (/forms\.gle|docs\.google\.com\/forms|calendar|calendly|timerex|spirinc|jicoo/.test(href)) name = 'form_link_click';
+    else if (a.tagName === 'BUTTON' && a.type === 'submit') return;
+    else if (a.tagName === 'BUTTON' || a.getAttribute('role') === 'tab') name = 'button_click';
+    else if (href.charAt(0) === '#') name = 'inpage_click';
+    else name = 'link_click';
+    send(name, { position: where(a), label: (a.textContent || a.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 40) });
+  }, true);
+  document.addEventListener('submit', function(e){
+    var f = e.target; send('form_submit', { position: where(f), label: f.getAttribute('name') || f.id || 'form' });
+  }, true);
+  if ('IntersectionObserver' in window) {
+    var seen = {};
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if (!en.isIntersecting) return;
+        var t = en.target, id = t.id || (typeof t.className === 'string' && t.className.split(' ')[0]) || t.tagName.toLowerCase();
+        if (seen[id]) return; seen[id] = 1; io.unobserve(t);
+        send('section_view', { position: id });
+      });
+    }, { rootMargin: '0px 0px -50% 0px' });
+    document.querySelectorAll('body > header, main > header, section, footer').forEach(function(el){ if (!el.parentElement.closest('section')) io.observe(el); });
+  }
+})();
+</script>
 </body>
 </html>
